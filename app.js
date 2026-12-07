@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 
 let selectedFile = null;
@@ -15,6 +14,32 @@ $("photo").addEventListener("change", e => {
   }
 });
 
+// 사진 전처리 (확대 + 흑백 + 대비 높이기)
+async function preprocess(file) {
+  const img = await createImageBitmap(file);
+  const scale = Math.max(0.5, Math.min(2, 2500 / img.width));
+
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+
+  const ctx = c.getContext("2d");
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+
+  const d = ctx.getImageData(0, 0, c.width, c.height);
+  for (let i = 0; i < d.data.length; i += 4) {
+    const g =
+      0.299 * d.data[i] +
+      0.587 * d.data[i + 1] +
+      0.114 * d.data[i + 2];
+    const v = Math.max(0, Math.min(255, (g - 128) * 1.6 + 128));
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = v;
+  }
+  ctx.putImageData(d, 0, 0);
+
+  return c;
+}
+
 // 사진 속 한글 읽기
 async function readKoreanText(file) {
   const worker = await Tesseract.createWorker("kor+eng", 1, {
@@ -26,7 +51,13 @@ async function readKoreanText(file) {
   });
 
   try {
-    const { data } = await worker.recognize(file);
+    await worker.setParameters({
+      preserve_interword_spaces: "1",
+      tessedit_char_blacklist: "|¦[]{}"
+    });
+
+    const img = await preprocess(file);
+    const { data } = await worker.recognize(img);
     return (data.text || "").trim();
   } finally {
     await worker.terminate();
@@ -53,7 +84,7 @@ $("readBtn").addEventListener("click", async () => {
   try {
     const text = await readKoreanText(selectedFile);
 
-    $("recognized").value = text;
+    $("recognized").value = cleanText(text);
     $("textPanel").hidden = false;
 
     $("status").textContent = text
@@ -72,10 +103,12 @@ $("readBtn").addEventListener("click", async () => {
   }
 });
 
-// 글자 정리
+// 글자 정리 (표 선, 혼자 떨어진 자음·모음 잡음 제거)
 function cleanText(s) {
   return s
     .replace(/\r/g, "")
+    .replace(/[|¦_]/g, " ")
+    .replace(/(^|\s)[ㄱ-ㅣ]+(?=\s|$)/g, "$1")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{2,}/g, "\n")
     .trim();
