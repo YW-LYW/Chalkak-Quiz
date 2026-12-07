@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b63d8"><meta name="description" content="사진 속 글자로 만드는 무료 퀴즈">
+<link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css">
+<title>찰칵 퀴즈 - 무료</title>
+</head>
+<body>
+<header><div class="brand">📸 찰칵 퀴즈</div><span class="free">API 요금 0원</span></header>
+<main>
+<section class="intro"><h1>사진 한 장으로<br>나만의 퀴즈 만들기</h1><p>사진 속 글자를 읽어 퀴즈로 바꿔줘요.</p></section>
+<section class="panel">
+<label class="upload" for="photo"><span class="camera">📷</span><strong>사진 선택하기</strong><small>교과서·필기·프린트 사진</small></label>
+<input id="photo" type="file" accept="image/*" capture="environment">
+<img id="preview" alt="선택한 사진 미리보기" hidden>
+<div class="controls">
+<label>문제 수<select id="count"><option>5</option><option selected>10</option><option>15</option></select></label>
+<label>문제 유형<select id="kind"><option value="mixed">섞어서</option><option value="blank">빈칸 채우기</option><option value="choice">객관식</option><option value="truefalse">참·거짓</option></select></label>
+</div>
+<button id="readBtn" class="primary" disabled>사진 읽고 퀴즈 만들기</button>
+<div id="status" role="status" aria-live="polite">사진을 선택하면 시작할 수 있어요.</div>
+<progress id="progress" max="100" value="0" hidden></progress>
+</section>
+<section id="textPanel" class="panel" hidden>
+<h2>인식된 글자</h2><textarea id="recognized" rows="7" placeholder="사진에서 읽은 글자가 여기에 표시돼요."></textarea>
+<p class="hint">인식이 틀린 부분은 직접 고친 뒤 아래 버튼을 눌러도 돼요.</p>
+<button id="makeBtn" class="secondary">이 글자로 퀴즈 만들기</button>
+</section>
+<section id="quizPanel" hidden>
+<div class="quizHead"><h2>내 퀴즈</h2><span id="score"></span></div>
+<div id="questions"></div>
+<button id="gradeBtn" class="primary">채점하기</button>
+<div id="result" aria-live="polite"></div>
+</section>
+<footer>사진과 인식된 글자는 이 기기 안에서 처리돼요. AI API로 전송하지 않습니다.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "name": "찰칵 퀴즈 무료",
+  "short_name": "찰칵 퀴즈",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fc",
+  "theme_color": "#5b63d8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
