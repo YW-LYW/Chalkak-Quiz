@@ -11,8 +11,18 @@ $("readBtn").addEventListener("click",async()=>{
  $("readBtn").disabled=true;$("progress").hidden=false;$("progress").value=0;
  $("status").textContent="사진 속 글자를 읽고 있어요. 처음에는 한국어 데이터 다운로드로 시간이 걸릴 수 있어요.";
  try{
-  const worker=await Tesseract.createWorker("kor+eng",1,{logger:m=>{if(m.status==="recognizing text")$("progress").value=Math.round((m.progress||0)*100);}});
-  const {data}=await worker.recognize(selectedFile);await worker.terminate();
+  const image = await createOCRImage(selectedFile);
+
+const worker = await Tesseract.createWorker("kor+eng", 1, {
+  logger: m => {
+    if (m.status === "recognizing text") {
+      $("progress").value = Math.round((m.progress || 0) * 100);
+    }
+  }
+});
+
+const { data } = await worker.recognize(image);
+await worker.terminate();
   $("recognized").value=(data.text||"").trim();
   $("textPanel").hidden=false;
   $("status").textContent=$("recognized").value?"글자를 읽었어요! 필요하면 고친 뒤 퀴즈를 만들어 주세요.":"글자를 찾지 못했어요. 더 선명한 사진을 사용해 주세요.";
@@ -74,3 +84,28 @@ $("gradeBtn").addEventListener("click",()=>{
  $("score").textContent=`${score} / ${quiz.length}점`; $("result").textContent=`총 ${quiz.length}문제 중 ${score}문제를 맞혔어요!`;
 });
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+async function createOCRImage(file) {
+  const img = new Image();
+  img.src = URL.createObjectURL(file);
+
+  await new Promise((resolve, reject) => {
+    img.onload = resolve;
+    img.onerror = reject;
+  });
+
+  const canvas = document.createElement("canvas");
+
+  const scale = Math.min(2, 2400 / Math.max(img.width, img.height));
+
+  canvas.width = Math.round(img.width * scale);
+  canvas.height = Math.round(img.height * scale);
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  ctx.filter = "grayscale(1) contrast(1.5) brightness(1.08)";
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  URL.revokeObjectURL(img.src);
+
+  return canvas;
+}
