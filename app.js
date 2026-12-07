@@ -11,8 +11,6 @@ $("readBtn").addEventListener("click",async()=>{
  $("readBtn").disabled=true;$("progress").hidden=false;$("progress").value=0;
  $("status").textContent="사진 속 글자를 읽고 있어요. 처음에는 한국어 데이터 다운로드로 시간이 걸릴 수 있어요.";
  try{
-  const image = await createOCRImage(selectedFile);
-
 const worker = await Tesseract.createWorker("kor+eng", 1, {
   logger: m => {
     if (m.status === "recognizing text") {
@@ -20,8 +18,7 @@ const worker = await Tesseract.createWorker("kor+eng", 1, {
     }
   }
 });
-
-const { data } = await worker.recognize(image);
+const { data } = await worker.recognize(selectedFile);
 await worker.terminate();
   $("recognized").value=(data.text||"").trim();
   $("textPanel").hidden=false;
@@ -85,27 +82,5 @@ $("gradeBtn").addEventListener("click",()=>{
 });
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 async function createOCRImage(file) {
-  const img = new Image();
-  img.src = URL.createObjectURL(file);
-
-  await new Promise((resolve, reject) => {
-    img.onload = resolve;
-    img.onerror = reject;
-  });
-
-  const canvas = document.createElement("canvas");
-
-  const scale = Math.min(2, 2400 / Math.max(img.width, img.height));
-
-  canvas.width = Math.round(img.width * scale);
-  canvas.height = Math.round(img.height * scale);
-
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-
-  ctx.filter = "grayscale(1) contrast(1.5) brightness(1.08)";
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  URL.revokeObjectURL(img.src);
-
-  return canvas;
+  // 이 함수의 시작부터 마지막 }까지 전부 삭제
 }
